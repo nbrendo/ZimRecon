@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: zimrecon, POSTGRES_PASSWORD: zimrecon, POSTGRES_DB: zimrecon_test}
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zimrecon" --health-interval 3s --health-retries 20
+    env:
+      ZIMRECON_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - run: pip install -r requirements-spark.txt
+      - run: pytest -q
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait db api
+      - run: docker compose exec -T api python -m zimrecon.cli generate --events 500
+      - run: docker compose exec -T api python -m zimrecon.cli ingest data/generated
+      - run: docker compose exec -T api python -m zimrecon.cli reconcile --as-of 2026-11-30
+      - run: docker compose exec -T api python -m zimrecon.cli evaluate data/generated/ground_truth.json
+      - run: curl --fail http://localhost:8000/ready

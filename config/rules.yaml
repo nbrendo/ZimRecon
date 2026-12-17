@@ -1,0 +1,28 @@
+# Versioned reconciliation rules. Every run stores a full snapshot and hash of this file.
+version: "2026.1"
+currencies:            # minor-unit digits
+  USD: 2
+  ZWG: 2
+  ZAR: 2
+rounding: ROUND_HALF_EVEN
+business_timezone: Africa/Harare
+matching:
+  exact_window_seconds: 900
+  fuzzy_window_seconds: 1800
+  weights: {reference: "0.40", account: "0.35", time: "0.25"}
+  auto_threshold: "0.85"
+  review_threshold: "0.55"
+  ambiguity_margin: "0.10"
+  min_auto_reference_similarity: "0.80"
+lateness_days: 3       # within this, a missing counterpart is PENDING with LOW severity
+fx:                    # cross-currency matching is forbidden unless listed here
+  - id: FX_CARD_USD_ZWG
+    channel: card
+    channel_currency: USD
+    ledger_currency: ZWG
+    rate_source: SYNTHETIC_TEST
+    max_rate_age_hours: 24
+    tolerance: "0.05"  # in ledger currency
+settlement:
+  card:         {fee_rate: "0.015", allow_partial: true}
+  mobile_money: {fee_rate: "0.010", allow_partial: false}

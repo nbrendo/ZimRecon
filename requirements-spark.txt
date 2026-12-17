@@ -1,0 +1,3 @@
+-r requirements.txt
+# Optional Spark engine (large download; needs Java 17 or 21)
+pyspark==4.1.4

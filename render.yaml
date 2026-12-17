@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: zimrecon-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: sh ./start_render.sh
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zimrecon-demo-db
+          property: connectionString
+      - key: ZIMRECON_API_URL
+        value: http://127.0.0.1:8000
+      - key: ZIMRECON_ENGINE
+        value: python
+      - key: ZIMRECON_API_KEYS
+        sync: false
+      - key: ZIMRECON_API_KEY
+        sync: false
+
+databases:
+  - name: zimrecon-demo-db
+    databaseName: zimrecon
+    user: zimrecon
+    plan: free
+    region: frankfurt
